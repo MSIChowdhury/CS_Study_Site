@@ -30,7 +30,7 @@
   };
 
   function answerText(q) {
-    if (q.type === 'mcq') return q.options[q.answer];
+    if (q.type === 'mcq') return q.style ? `<span class="keep-space">${q.options[q.answer]}</span>` : q.options[q.answer];
     if (q.type === 'output') return `<pre class="code">${esc(q.answer)}</pre>`;
     if (q.type === 'fill') return `<code>${esc(q.answers[0])}</code>`;
     return '';
@@ -79,7 +79,7 @@
       const opts = el('div', { class: 'options', role: 'radiogroup' });
       q.options.forEach((o, i) => {
         const b = el('button', { class: 'opt' + (sel === i ? ' sel' : ''), type: 'button', role: 'radio', 'aria-checked': sel === i ? 'true' : 'false', disabled: locked },
-          el('span', { class: 'key' }, 'ABCDEFG'[i]), el('span', { html: o }));
+          el('span', { class: 'key' }, 'ABCDEFG'[i]), el('span', { class: q.style ? 'keep-space' : null, html: o }));
         b.onclick = () => {
           sel = i;
           [...opts.children].forEach((c, j) => { c.classList.toggle('sel', j === i); c.setAttribute('aria-checked', j === i); });
@@ -187,9 +187,11 @@
         const locked = !exam && !!s.graded;
         const card = el('div', { class: 'card q-card' });
         card.append(el('div', { class: 'q-tag' }, el('span', { class: 'n' }, `Question ${cur + 1} of ${qs.length}`),
-          cfg.breakdown === 'unit' && q.unitTitle ? el('span', { class: 'tag' }, q.unitTitle) : null, q.tag ? el('span', { class: 'tag' }, q.tag) : null));
-        card.append(el('div', { class: 'q-text', html: `<p><b>${q.q}</b></p>` }));
-        if (q.code && q.type !== 'code') card.append(CS.codeBlock(q.code));
+          cfg.breakdown === 'unit' && q.unitTitle ? el('span', { class: 'tag' }, q.unitTitle) : null, q.tag ? el('span', { class: 'tag' }, q.tag) : null,
+          q.style && !q.points ? el('span', { class: 'tag' }, 'Exam style') : null, q.points ? el('span', { class: 'tag' }, `${q.points} pts`) : null));
+        // Exam-style questions carry the question inside the code's docstring.
+        if (q.q) card.append(el('div', { class: 'q-text', html: `<p><b>${q.q}</b></p>` }));
+        if (q.code && q.type !== 'code') card.append(CS.codeBlock(q.code, { lines: q.lines }));
         const w = answerWidget(q, s.answer, locked, (v) => { s.answer = v; if (exam) drawDots(); });
         card.append(w);
         const nav = el('div', { class: 'pager' });
@@ -230,9 +232,12 @@
           const s = state[i];
           if (!s.graded) s.graded = (s.answer == null || s.answer === '') && qs[i].type !== 'code' ? { correct: false } : await CS.grade(qs[i], s.answer);
         }
-        const correct = state.filter((s) => s.graded.correct).length;
+        // Questions count 1 each unless they carry points (the exam-style tests are out of 100).
+        const pts = (q) => q.points || 1;
+        const total = qs.reduce((t, q) => t + pts(q), 0);
+        const score = qs.reduce((t, q, i) => t + (state[i].graded.correct ? pts(q) : 0), 0);
         const result = {
-          score: correct, total: qs.length, pct: Math.round((100 * correct) / qs.length), date: new Date().toISOString(),
+          score, total, pct: Math.round((100 * score) / total), date: new Date().toISOString(),
           byUnit: {}, byTag: {},
         };
         qs.forEach((q, i) => {
@@ -254,7 +259,7 @@
         const card = el('div', { class: 'card' });
         card.append(el('div', { class: 'row' },
           el('div', {}, el('p', { class: 'score-big', style: `color:var(${pass ? '--good' : '--warn'})` }, `${result.pct}%`),
-            el('div', { class: 'muted' }, `${result.score} of ${result.total} correct`)),
+            el('div', { class: 'muted' }, cfg.points ? `${result.score} of ${result.total} points` : `${result.score} of ${result.total} correct`)),
           el('div', { class: 'spacer' }),
           el('div', { style: 'max-width:420px', html: pass
             ? `<b>${cfg.passMsg || 'Mastered!'}</b> ${cfg.passNext || ''}`
@@ -277,11 +282,11 @@
           const g = state[i].graded;
           const item = el('div', { class: 'review-item' });
           item.append(el('div', { class: 'q-tag' }, el('span', { class: g.correct ? 'mark-ok' : 'mark-no' }, g.correct ? '✓' : '✗'), el('span', { class: 'n' }, `Question ${i + 1}`),
-            q.tag ? el('span', { class: 'tag' }, q.tag) : null));
-          item.append(el('div', { class: 'q-text', html: `<p><b>${q.q}</b></p>` }));
-          if (q.code && q.type !== 'code') item.append(CS.codeBlock(q.code));
+            q.tag ? el('span', { class: 'tag' }, q.tag) : null, q.points ? el('span', { class: 'tag' }, `${g.correct ? q.points : 0} / ${q.points} pts`) : null));
+          if (q.q) item.append(el('div', { class: 'q-text', html: `<p><b>${q.q}</b></p>` }));
+          if (q.code && q.type !== 'code') item.append(CS.codeBlock(q.code, { lines: q.lines }));
           const a = state[i].answer;
-          if (q.type === 'mcq' && a != null) item.append(el('div', { class: 'small', html: `Your answer: ${q.options[a]}` }));
+          if (q.type === 'mcq' && a != null) item.append(el('div', { class: 'small', html: `Your answer: <span class="${q.style ? 'keep-space' : ''}">${q.options[a]}</span>` }));
           else if (q.type !== 'mcq' && a) item.append(el('div', { class: 'small muted' }, 'Your answer:'), el('pre', { class: 'code' }, a));
           item.append(feedbackBox(q, g));
           review.append(item);

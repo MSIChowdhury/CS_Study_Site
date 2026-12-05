@@ -44,7 +44,7 @@
       if (i >= 0) return { href: `#/unit/${u.id}/${i}`, label: u.sections[i].title, sub: `Lesson ${i + 1} of ${u.sections.length} in Unit ${u.id}, ${u.title}.`, cta: i ? 'Continue reading' : 'Start the unit' };
       return { href: `#/quiz/${u.id}`, label: `Unit ${u.id} quiz: ${u.title}`, sub: 'Score 80% or more to master this unit.', cta: 'Start the quiz' };
     }
-    for (const k of ['cp1', 'cp2', 'mock1', 'mock2']) {
+    for (const k of ['cp1', 'cp2', 'style1', 'style2', 'mock1', 'mock2']) {
       if ((progress.examBest[k] || 0) < 80) return { href: `#/exam/${k}`, label: CS.exams[k].title, sub: CS.exams[k].blurb, cta: 'Open' };
     }
     return { href: '#/cheatsheets', label: 'You are ready for the final', sub: 'Skim the cheat sheets tonight, and retake a mock exam the morning of the final to warm up.', cta: 'Open cheat sheets' };
@@ -122,7 +122,7 @@
     return el('li', { class: i === 0 ? 'exam-first' : '' }, el('a', { class: 'reg-row', href: `#/exam/${k}` },
       el('span', { class: 'no' }, ''),
       el('span', { class: 'name' }, el('b', {}, e.title), el('span', {}, e.blurb)),
-      el('span', { class: 'num both' }, b != null ? `Best ${b}%` : e.minutes ? `${e.minutes} min, timed` : 'Instant feedback'),
+      el('span', { class: 'num both' }, b != null ? `Best ${b}%` : e.minutes ? `${e.minutes} min, timed` : e.mode === 'exam' ? 'Marked at the end' : 'Instant feedback'),
       el('span', { class: 'num' }, ''),
       el('span', { class: `st ${cls}` }, label)));
   }
@@ -136,7 +136,7 @@
     });
     const days = [
       { n: 1, title: 'Day 1: foundations and data', units: CORE().filter((u) => u.day === 1), exams: ['cp1'] },
-      { n: 2, title: 'Day 2: control flow, functions, files and the mock exams', units: CORE().filter((u) => u.day === 2), exams: ['cp2', 'mock1', 'mock2'] },
+      { n: 2, title: 'Day 2: control flow, functions, files and the mock exams', units: CORE().filter((u) => u.day === 2), exams: ['cp2', 'style1', 'style2', 'mock1', 'mock2'] },
     ];
     const mastered = CORE().filter((u) => best(u) >= 80).length;
     view.innerHTML = '';
@@ -253,11 +253,11 @@
       b != null ? el('p', { class: 'muted' }, `Your best so far: ${b}%`) : null,
       el('div', { class: 'row', style: 'margin-top:16px' },
         el('a', { class: 'btn', href: '#/' }, 'Back to the plan'),
-        el('button', { class: 'btn primary', type: 'button', onclick: run }, e.mode === 'exam' ? 'Start the timer' : 'Start')))));
+        el('button', { class: 'btn primary', type: 'button', onclick: run }, e.minutes ? 'Start the timer' : 'Start')))));
     function run() {
       activeQuiz = CS.Quiz.start(view, {
-        title: e.title, crumb: e.mode === 'exam' ? 'Timed. Answers are marked when you submit.' : 'Practice. You see the answer after each question.',
-        questions: e.build(), mode: e.mode, minutes: e.minutes, breakdown: 'unit',
+        title: e.title, crumb: e.mode !== 'exam' ? 'Practice. You see the answer after each question.' : e.minutes ? 'Timed. Answers are marked when you submit.' : 'Answers are marked when you submit.',
+        questions: e.build(), mode: e.mode, minutes: e.minutes, breakdown: e.breakdown || 'unit', points: e.points,
         passMsg: 'Great result!', passNext: e.passNext || '',
         onFinish: (r) => {
           (progress.exams[k] = progress.exams[k] || []).push(r);
@@ -354,6 +354,10 @@
         const prog = q.code.replace('____', q.answers[0]);
         const r = await CS.run(prog, q.stdin || '');
         report(CS.normOut(r.stdout) === CS.normOut(q.check), `Unit ${u.id} fill question: ${q.q}`, `expected:\n${q.check}\ngot:\n${r.stdout}${r.stderr}`);
+      } else if (q.type === 'mcq' && q.prints != null) {
+        // Exam-style questions: the snippet must print the same as it did in real Python when the bank was built.
+        const r = await CS.run(q.code, q.stdin || '');
+        report(CS.normOut(r.stdout) === CS.normOut(q.prints) && !!r.stderr === !!q.fails && !r.timeout, `Unit ${u.id} exam-style question (${q.tag})`, `expected:\n${q.prints}\ngot:\n${r.stdout}${r.stderr}`);
       } else if (q.type === 'mcq') {
         report(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `Unit ${u.id} mcq answer index invalid: ${q.q}`);
       }

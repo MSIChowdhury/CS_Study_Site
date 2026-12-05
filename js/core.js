@@ -114,7 +114,14 @@
     }
     return out + CS.esc(src.slice(last));
   };
-  CS.codeBlock = (src) => CS.el('pre', { class: 'code', html: CS.highlight(src.replace(/^\n/, '').replace(/\s+$/, '')) });
+  CS.codeBlock = (src, opts = {}) => {
+    const clean = src.replace(/^\n/, '').replace(/\s+$/, '');
+    const pre = CS.el('pre', { class: 'code', html: CS.highlight(clean) });
+    if (!opts.lines) return pre;
+    // Numbered lines, like the exam's code boxes ("Line 9 extracts …").
+    const nums = clean.split('\n').map((_, i) => i + 1).join('\n');
+    return CS.el('div', { class: 'code-lines' }, CS.el('pre', { class: 'gutter', 'aria-hidden': 'true' }, nums), pre);
+  };
 
   // ---------- code editor (textarea with Python-friendly keys) ----------
   CS.editor = (value, rows) => {

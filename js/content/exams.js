@@ -176,6 +176,34 @@ print(read_top("scores.txt", 100))`,
     explain: 'Write mode <code>"w"</code> replaces the file each time. End every line with <code>\\n</code>. When reading, <code>.strip()</code> removes the newline and <code>.split(",")</code> separates the fields; convert the score with <code>int()</code> before comparing.' },
 ];
 
+// ---------- Exam-style tests (laid out like the course's Canvas exams) ----------
+// The exam-style questions also join each unit's quiz pool.
+const styleQs = CS.examStyle || [];
+for (const q of styleQs) {
+  const u = CS.units.find((x) => x.id === q.unit);
+  if (u) u.quiz.push(q);
+}
+const CHAPTER_TAGS = { 1: 'Ch 01 Introduction to Python', 2: 'Ch 02 Strings', 3: 'Ch 03 Lists and Tuples', 4: 'Ch 04 Dictionaries and Sets', 5: 'Ch 05 Control Flow', 6: 'Ch 06 Functions' };
+// [section, how many questions, points for each]; 31 questions + 1 free = 100 points.
+const STYLE_LAYOUT = [
+  ['ch1', [4, 4]], ['strings', [3, 3, 3]], ['lists', [3, 3, 3]], ['tuples', [3, 3]], ['dicts', [3, 3, 3]], ['sets', [3, 3]],
+  ['match', [3, 3]], ['cond', [3, 3]], ['for', [3, 3, 3]], ['while', [3, 3, 3]], ['functions', [4, 4, 4, 3, 3, 3]],
+];
+const freebie = { type: 'mcq', style: true, lines: true, tag: 'Misc', q: '', points: 2, answer: 0, options: ['Good luck :)'],
+  code: '"""\nMisc\n\nQuestion 1:\nThat was the last question. Good luck on the final!\n"""', explain: 'Free points.' };
+function styleTest(half) {
+  return () => {
+    const qs = [];
+    for (const [slot, points] of STYLE_LAYOUT) {
+      // Test 1 draws from every other question of each section and test 2 from the rest, so they never overlap.
+      const pool = styleQs.filter((q) => q.slot === slot).filter((_, i) => i % 2 === half);
+      CS.shuffle(pool).slice(0, points.length).forEach((q, i) => qs.push(Object.assign({}, q, { tag: CHAPTER_TAGS[q.ch], points: points[i] })));
+    }
+    return qs.concat(freebie);
+  };
+}
+const styleIntro = '<p>32 multiple-choice questions on Chapters 1–6, laid out like the course exams: every question is a short code scenario with numbered lines, and the question is in the docstring at the top or bottom. It is scored out of <b>100 points</b> and marked when you submit, with a breakdown by chapter.</p><ul><li>Read the whole snippet before the options. Many wrong options are near-misses: the wrong slice end, <code>//</code> instead of <code>%</code>, a missing space.</li><li>"Which statement is accurate?" questions can refer to line numbers.</li><li>Each retake picks new questions from the same half of the question bank.</li></ul>';
+
 CS.exams = {
   cp1: { kind: 'Checkpoint 1', title: 'Checkpoint 1: Day 1 review', blurb: 'Mixed questions from Units 1–5, with feedback.', mode: 'practice',
     intro: '<p>About 17 questions mixing Units 1–5, including two coding tasks. You get feedback after each answer. Score <b>80%+</b> before starting Day 2.</p>',
@@ -183,6 +211,10 @@ CS.exams = {
   cp2: { kind: 'Checkpoint 2', title: 'Checkpoint 2: Day 2 review', blurb: 'Mixed questions from Units 6–9, with feedback.', mode: 'practice',
     intro: '<p>About 14 questions mixing Units 6–9, including two coding tasks. Feedback after each answer. Score <b>80%+</b> before the mock finals.</p>',
     build: checkpoint([6, 7, 8, 9]) },
+  style1: { kind: 'Exam-style test 1', title: 'Exam-style test 1', blurb: '32 multiple-choice code questions, Chapters 1–6, out of 100.', mode: 'exam', breakdown: 'tag', points: true,
+    intro: styleIntro, passNext: 'Now take Exam-style test 2.', build: styleTest(0) },
+  style2: { kind: 'Exam-style test 2', title: 'Exam-style test 2', blurb: 'Different questions, same layout, out of 100.', mode: 'exam', breakdown: 'tag', points: true,
+    intro: styleIntro, passNext: 'Now take the mock finals.', build: styleTest(1) },
   mock1: { kind: 'Mock final 1', title: 'Mock final exam 1', blurb: '75 minutes, all units, marked at the end.', mode: 'exam', minutes: 75, own: mock1Own,
     intro: '<p>A full practice final: about 29 questions from every unit, ending with a two-part coding scenario (bike rentals). You have <b>75 minutes</b>. Answers are only marked when you submit — just like the real exam.</p><ul><li>Do the quick questions first, then the coding tasks.</li><li>You can jump between questions with the numbered buttons.</li><li>Use <b>Run my code</b> to test your programs before submitting.</li></ul>',
     passNext: 'Now take Mock final 2.', build: mock(0, mock1Own) },
