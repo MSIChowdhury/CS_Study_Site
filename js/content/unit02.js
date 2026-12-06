@@ -136,56 +136,7 @@ nums = [float(x) for x in input().split()]
 print(f"{name:<16}{qty:>5}{price:>8.2f}")` },
     { list: ['Slices stop <b>before</b> the end index.', 'Methods return new strings — save the result.', 'No prompt text in autograded <code>input()</code>.'] },
   ],
-  quiz: [
-    { type: 'output', tag: 'slicing', q: 'What is printed?', code: R`word = "ENGINEER"
-print(word[2:5], word[-3:])`, answer: 'GIN EER', explain: 'Indexes 2,3,4 → "GIN". The last three characters → "EER".' },
-    { type: 'output', tag: 'slicing', q: 'What is printed?', code: R`s = "Python"
-print(s[::-1], s[1], len(s))`, answer: 'nohtyP y 6', explain: '<code>[::-1]</code> reverses; index 1 is "y"; there are 6 characters.' },
-    { type: 'mcq', tag: 'input()', q: 'The user types <code>7</code>. What is the type of <code>x</code> after <code>x = input()</code>?', options: ['<code>int</code>', '<code>float</code>', '<code>str</code>', 'depends on what is typed'], answer: 2, explain: '<code>input()</code> always returns a string. Use <code>int(input())</code> for a number.' },
-    { type: 'output', tag: 'string methods', q: 'What is printed?', code: R`name = "  ava brown  "
-name.upper()
-print(name.strip().title())`, answer: 'Ava Brown', explain: 'The <code>upper()</code> result was thrown away (not saved). <code>strip()</code> then <code>title()</code> gives "Ava Brown".' },
-    { type: 'output', tag: 'string methods', q: 'What is printed?', code: R`parts = "10,20,30".split(",")
-print(parts[1] + parts[2])`, answer: '2030', explain: 'The pieces are strings, so <code>+</code> joins them: "20" + "30" = "2030".' },
-    { type: 'output', tag: 'string methods', q: 'What is printed?', code: R`print("-".join(["2026", "12", "07"]), "banana".count("an"))`, answer: '2026-12-07 2', explain: '<code>join</code> puts the separator between items. "an" appears twice in "banana".' },
-    { type: 'mcq', tag: 'string methods', q: 'What does <code>"hello".find("z")</code> return?', options: ['<code>None</code>', '<code>0</code>', '<code>-1</code>', 'It raises ValueError'], answer: 2, explain: '<code>find</code> returns -1 when the text is missing. (<code>.index()</code> would raise ValueError.)' },
-    { type: 'mcq', tag: 'membership', q: 'Which expression is True?', options: ['<code>"truck" in "fire"</code>', '<code>"fire" in "firetruck"</code>', '<code>"Fire" in "firetruck"</code>', '<code>"fire truck" in "firetruck"</code>'], answer: 1, explain: '<code>in</code> checks for an exact, case-sensitive substring.' },
-    { type: 'fill', tag: 'input()', q: 'Complete the line so <code>total</code> is a number that can be added.', code: R`total = ____(input())
-print(total + 5)`, answers: ['int', 'float'], stdin: '10\n', check: '15', explain: 'Convert the text with <code>int()</code> (or <code>float()</code>) before doing maths.' },
-    { type: 'mcq', tag: 'immutability', q: 'What happens with <code>s = "cat"</code> then <code>s[0] = "b"</code>?', options: ['s becomes "bat"', 'TypeError — strings are immutable', 'IndexError', 'Nothing'], answer: 1, explain: 'Strings cannot be changed in place. Use <code>s = "b" + s[1:]</code>.' },
-    { type: 'output', tag: 'f-strings', q: 'What is printed? Type the spaces exactly.', code: R`print(f"{'ab':<5}|{7:>3}|")`, answer: 'ab   |  7|', explain: '"ab" padded to 5 on the right of it (left-aligned), 7 right-aligned in width 3.' },
-    { type: 'output', tag: 'special characters', q: 'What is printed?', code: R`print("A\nB", end="")
-print("C")`, answer: 'A\nBC', explain: '<code>\\n</code> starts a new line. <code>end=""</code> stops print adding its usual newline, so C follows B directly.' },
-    { type: 'code', tag: 'slicing', q: 'Read a 10-digit phone number (a string) and print it as <code>(800) 555-1212</code>.', starter: R`phone = input()
-`, tests: [{ stdin: '8005551212\n', expected: '(800) 555-1212' }, { stdin: '5125550101\n', expected: '(512) 555-0101' }],
-      solution: R`phone = input()
-print(f"({phone[:3]}) {phone[3:6]}-{phone[6:]}")`, explain: 'Area code = first 3 characters, prefix = indexes 3–5, line number = index 6 to the end.' },
-    { type: 'code', tag: 'input()', q: 'One line of input holds any number of whole numbers separated by spaces. Print how many there are, their sum, and the largest, like the example.', starter: R`line = input()
-`, tests: [{ stdin: '4 9 2 7\n', expected: 'Count: 4\nSum: 22\nMax: 9' }, { stdin: '-3 -8\n', expected: 'Count: 2\nSum: -11\nMax: -3' }],
-      solution: R`line = input()
-numbers = [int(x) for x in line.split()]
-print(f"Count: {len(numbers)}")
-print(f"Sum: {sum(numbers)}")
-print(f"Max: {max(numbers)}")`, explain: 'Split the line into pieces, convert each with <code>int()</code>, then use <code>len</code>, <code>sum</code> and <code>max</code>.' },
-    // ---- exam pool ----
-    { pool: 'exam', type: 'output', tag: 'string methods', q: 'What is printed?', code: R`code = "pk-1101"
-print(code.upper().replace("-", ""), code.startswith("PK"))`, answer: 'PK1101 False', explain: 'The chained methods work on new strings. <code>code</code> itself is still lowercase, so it does not start with "PK".' },
-    { pool: 'exam', type: 'mcq', tag: 'input()', q: 'Input is <code>3 4</code> on one line. Which line correctly sets <code>a = 3</code> and <code>b = 4</code> as integers?', options: ['<code>a, b = int(input())</code>', '<code>a, b = input().split()</code>', '<code>a, b = [int(x) for x in input().split()]</code>', '<code>a, b = int(input().split())</code>'], answer: 2, explain: 'Split into two strings, then convert each. Option B leaves them as strings.' },
-    { pool: 'exam', type: 'code', tag: 'membership', q: 'Read two phrases (two lines). Print <code>Both phrases match</code> if they are equal, <code>X is found within Y</code> if one is inside the other (X = the shorter one), otherwise <code>No matches</code>.', starter: R`a = input()
-b = input()
-`, tests: [{ stdin: 'fire\nfiretruck\n', expected: 'fire is found within firetruck' }, { stdin: 'the green grass grows\ngreen grass\n', expected: 'green grass is found within the green grass grows' }, { stdin: 'pick a card\npick a card\n', expected: 'Both phrases match' }, { stdin: 'apples\noranges\n', expected: 'No matches' }],
-      solution: R`a = input()
-b = input()
-if a == b:
-    print("Both phrases match")
-elif a in b:
-    print(f"{a} is found within {b}")
-elif b in a:
-    print(f"{b} is found within {a}")
-else:
-    print("No matches")`, explain: 'Check equality first — otherwise equal phrases would also match the <code>in</code> test.' },
-    { pool: 'exam', type: 'output', tag: 'slicing', q: 'What is printed?', code: R`s = "abcdefgh"
-print(s[1:7:2], s[-2:], s[:-6])`, answer: 'bdf gh ab', explain: 'Step 2 from index 1 up to 7 → b, d, f. Last two → "gh". Everything except the last 6 → "ab".' },
-  ],
+  // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
+  quiz: [],
 });
 })();

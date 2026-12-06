@@ -66,15 +66,7 @@ df = pd.DataFrame(dict_of_lists)   df["col"]   df[df["col"] > 3]
 df.groupby("A")["B"].mean()   df.sort_values(by="B")   df.isna().sum()
 plt.plot(x, y); plt.xlabel(...); plt.title(...); plt.show()` },
   ],
-  quiz: [
-    { type: 'mcq', tag: 'numpy', q: 'What is <code>np.array([1, 2, 3]) * 2</code>?', options: ['<code>[1, 2, 3, 1, 2, 3]</code>', '<code>[2 4 6]</code>', 'TypeError', '<code>12</code>'], answer: 1, explain: 'NumPy applies the operation to every element.' },
-    { type: 'mcq', tag: 'numpy', q: 'What does <code>arr[arr > 2]</code> return for <code>arr = np.array([1, 5, 2, 8])</code>?', options: ['<code>[False True False True]</code>', '<code>[5 8]</code>', '<code>[1 2]</code>', '<code>2</code>'], answer: 1, explain: 'Boolean indexing keeps elements where the condition is True.' },
-    { type: 'mcq', tag: 'numpy', q: 'Which creates <code>[0 2 4 6 8]</code>?', options: ['<code>np.linspace(0, 8, 2)</code>', '<code>np.arange(0, 10, 2)</code>', '<code>np.zeros(5)</code>', '<code>np.eye(5)</code>'], answer: 1, explain: 'arange works like range: start, stop (excluded), step.' },
-    { type: 'mcq', tag: 'pandas', q: 'In pandas, how do you keep the rows where Age is over 30?', options: ['<code>df["Age"] > 30</code>', '<code>df[df["Age"] > 30]</code>', '<code>df.Age(30)</code>', '<code>df.filter(30)</code>'], answer: 1, explain: 'The condition makes a True/False column; putting it inside <code>df[...]</code> keeps the True rows.' },
-    { type: 'mcq', tag: 'pandas', q: 'What does <code>df.isna().sum()</code> show?', options: ['The total of every column', 'How many missing values each column has', 'The number of rows', 'The column names'], answer: 1, explain: 'isna gives True for missing cells; summing counts the Trues per column.' },
-    { type: 'mcq', tag: 'pandas', q: 'Which combines two pandas conditions correctly?', options: ['<code>df[df.A > 1 and df.B < 5]</code>', '<code>df[(df.A > 1) & (df.B < 5)]</code>', '<code>df[df.A > 1 & df.B < 5]</code>', '<code>df[(df.A > 1) and (df.B < 5)]</code>'], answer: 1, explain: 'Use <code>&amp;</code> with each condition in brackets.' },
-    { type: 'mcq', tag: 'matplotlib', q: 'Which line actually displays a Matplotlib chart?', options: ['<code>plt.plot(x, y)</code>', '<code>plt.title("T")</code>', '<code>plt.show()</code>', '<code>plt.legend()</code>'], answer: 2, explain: 'plot draws onto the figure; show displays it.' },
-    { type: 'mcq', tag: 'libraries', q: 'You need to group sales data by country and average the prices. Which library?', options: ['NumPy', 'Pandas', 'Matplotlib', 'math'], answer: 1, explain: 'Pandas <code>groupby</code> is made for this.' },
-  ],
+  // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
+  quiz: [],
 });
 })();

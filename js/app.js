@@ -217,13 +217,7 @@
 
   // ---------- quizzes ----------
   function prepare(q, u) { return Object.assign({}, q, { unit: u.id, unitTitle: `Unit ${u.id}` }); }
-  CS.pickFromUnit = (u, n, opts = {}) => {
-    let pool = u.quiz.filter((q) => (opts.pool ? q.pool === opts.pool : q.pool !== 'exam'));
-    if (opts.noCode) pool = pool.filter((q) => q.type !== 'code');
-    if (opts.onlyCode) pool = pool.filter((q) => q.type === 'code');
-    const picked = CS.shuffle(pool).slice(0, n).map((q) => prepare(q, u));
-    return picked.filter((q) => q.type !== 'code').concat(picked.filter((q) => q.type === 'code'));
-  };
+  CS.pickFromUnit = (u, n) => CS.shuffle(u.quiz).slice(0, n).map((q) => prepare(q, u));
   function quizView(id) {
     const u = CS.units.find((x) => String(x.id) === id);
     if (!u) return notFound();
@@ -336,7 +330,7 @@
     view.append(log);
     let fails = 0, count = 0;
     const report = (ok, label, extra) => { count++; if (!ok) { fails++; log.append(el('div', { class: 'feedback no' }, el('b', {}, label), extra ? el('pre', { class: 'code' }, extra) : null)); } };
-    const all = CS.units.flatMap((u) => u.quiz.map((q) => [u, q])).concat(Object.values(CS.exams).flatMap((e) => (e.own || []).map((q) => [{ id: e.title }, q])));
+    const all = CS.units.flatMap((u) => u.quiz.map((q) => [u, q]));
     for (const u of CS.units) {
       for (const [si, s] of u.sections.entries()) for (const b of s.blocks) if (b.run != null) {
         const r = await CS.run(b.run, b.stdin || '');
@@ -344,23 +338,12 @@
       }
     }
     for (const [u, q] of all) {
-      if (q.type === 'output') {
-        const r = await CS.run(q.code, q.stdin || '');
-        report(CS.normOut(r.stdout) === CS.normOut(q.answer) && !r.timeout, `Unit ${u.id} output question: ${q.q}`, `expected:\n${q.answer}\ngot:\n${r.stdout}${r.stderr}`);
-      } else if (q.type === 'code') {
-        const g = await CS.grade(q, q.solution);
-        report(g.correct, `Unit ${u.id} code question solution fails: ${q.q.slice(0, 80)}`, g.detail.filter((d) => !d.pass).map((d) => `expected:\n${d.t.expected}\ngot:\n${d.r.stdout}${d.r.stderr}`).join('\n---\n'));
-      } else if (q.type === 'fill' && q.check) {
-        const prog = q.code.replace('____', q.answers[0]);
-        const r = await CS.run(prog, q.stdin || '');
-        report(CS.normOut(r.stdout) === CS.normOut(q.check), `Unit ${u.id} fill question: ${q.q}`, `expected:\n${q.check}\ngot:\n${r.stdout}${r.stderr}`);
-      } else if (q.type === 'mcq' && q.prints != null) {
-        // Exam-style questions: the snippet must print the same as it did in real Python when the bank was built.
-        const r = await CS.run(q.code, q.stdin || '');
-        report(CS.normOut(r.stdout) === CS.normOut(q.prints) && !!r.stderr === !!q.fails && !r.timeout, `Unit ${u.id} exam-style question (${q.tag})`, `expected:\n${q.prints}\ngot:\n${r.stdout}${r.stderr}`);
-      } else if (q.type === 'mcq') {
-        report(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length, `Unit ${u.id} mcq answer index invalid: ${q.q}`);
-      }
+      report(Number.isInteger(q.answer) && q.answer >= 0 && q.answer < q.options.length && new Set(q.options).size === q.options.length,
+        `Unit ${u.id} question (${q.tag}): bad options or answer`);
+      if (q.prints == null) continue;   // NumPy/theory questions are checked by hand
+      // The snippet must print the same here as it did in real Python when the bank was built.
+      const r = await CS.run(q.code, q.stdin || '');
+      report(CS.normOut(r.stdout) === CS.normOut(q.prints) && !!r.stderr === !!q.fails && !r.timeout, `Unit ${u.id} question (${q.tag})`, `expected:\n${q.prints}\ngot:\n${r.stdout}${r.stderr}`);
     }
     status.textContent = `${count} checks, ${fails} failed.`;
     status.id = 'selftest-done';
@@ -371,7 +354,7 @@
     if (activeQuiz) { activeQuiz.stop(); activeQuiz = null; }
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     if (!user && !boot()) { loginView(); return; }
-    if (['unit', 'quiz', 'exam', 'selftest'].includes(parts[0])) CS.warmPython();
+    if (['unit', 'selftest'].includes(parts[0])) CS.warmPython();   // only lessons run code now
     if (parts[0] === 'login') { location.hash = '#/'; return; }
     topbar.hidden = false;
     document.getElementById('who').textContent = user;
