@@ -157,20 +157,6 @@ print(list(range(2, 11, 2)))` },
       { note: '<code>random.randint(a, b)</code> includes both ends, unlike <code>range(a, b)</code>, which stops before b.' },
     ] },
   ],
-  cheat: [
-    { code: R`lst = [3, 1, 2]   lst[0]  lst[-1]  lst[1:3]  len(lst)  x in lst
-lst.append(4)  lst.extend([5, 6])  lst.insert(0, 9)  lst.remove(9)
-x = lst.pop()  lst.sort()  lst.sort(reverse=True)  new = sorted(lst)
-lst.count(2)  lst.index(2)  copy = lst.copy()
-sum(lst)  max(lst)  min(lst)  sum(lst) / len(lst)
-[x * 2 for x in data if x > 0]       # comprehension
-[int(t) for t in texts]              # convert all
-table[row][col]                      # nested list
-name, qty = ("Ava", 2)               # tuple unpacking
-for i, v in enumerate(lst):   for a, b in zip(l1, l2):
-random.randint(1, 6)  # includes 6` },
-    { list: ['append/sort return None — never assign their result.', '<code>b = a</code> shares; <code>b = a.copy()</code> copies.', 'Tuples are immutable records.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

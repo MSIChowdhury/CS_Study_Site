@@ -193,17 +193,6 @@ print("Never printed")`, error: true },
       { tip: 'Read the <b>last line</b> of the error message first — it names the error and the reason.' },
     ] },
   ],
-  cheat: [
-    { code: R`x = 10; y = 3.0; name = "Ava"; ok = True; nothing = None
-type(x)            # <class 'int'>
-7 / 2   # 3.5     7 // 2  # 3     7 % 2  # 1     2 ** 3  # 8
-boxes = full + (1 if leftover > 0 else 0)
-x += 1  x -= 1  x *= 2
-int("42")  float("2.5")  str(25)  int(5.9) -> 5   round(2.567, 2) -> 2.57
-safe = 18 <= t <= 26 and not alarm
-print(f"${D}{price:.2f}  {n:,}  {word:<10}|{num:>5}")` },
-    { list: ['<code>/</code> always float; <code>//</code> whole part; <code>%</code> remainder.', '<code>=</code> assigns, <code>==</code> compares.', 'and = all True · or = any True · not = flip.', 'Mutable: list, dict, set. Immutable: int, float, str, tuple.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

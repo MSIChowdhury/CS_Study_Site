@@ -170,19 +170,6 @@ print(add(2, 3))` },
       { note: 'Generators (<code>yield</code>) and decorators (<code>@</code>) were marked advanced in the lectures. Recognise them, but focus your time on def / return / defaults.' },
     ] },
   ],
-  cheat: [
-    { code: R`def name(a, b=1, flag=False):     # defaults LAST
-    """Docstring."""
-    if bad: return False          # return ends the function
-    return a * b                  # one value
-    return x, y                   # several -> tuple
-result = name(5, flag=True)       # keyword argument
-x, y = two_values()               # unpack
-global counter                    # only to CHANGE a global
-def f(*args, **kwargs):           # args tuple, kwargs dict
-sorted(items, key=lambda t: t[1], reverse=True)` },
-    { list: ['No return → returns None.', 'print shows; return gives back.', 'Locals disappear after the call.', 'Check <code>key in dict</code> before <code>dict[key]</code> inside functions.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

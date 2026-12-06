@@ -146,21 +146,6 @@ for code in ["PRD-1001", "PRD-12", "XPRD-1234", "PRD-12345"]:
         print("Invalid product code:", code)` },
     ] },
   ],
-  cheat: [
-    { code: R`import re
-re.findall(r"PK-\d{4}", text)            # list of matches
-re.findall(r"Total: \$(\d+)", text)      # 1 group -> list of the group
-re.findall(r"(\w+) (\d+)", text)         # 2+ groups -> list of tuples
-m = re.search(r"UNPAID", text)           # match or None ->  if m: m.group()
-re.sub(r"\d{3}-\d{3}-\d{4}", "[PHONE]", text)
-re.split(r"\n+", text.strip())
-re.fullmatch(r"PRD-\d{4}", code)
-\d digit  \w word char  \s space  . any  [^|] not a bar
-+ 1 or more  * 0 or more  ? optional / lazy  {4} exactly 4
-A|B either   \b word edge   \$ \. \| literal symbols
-[int(x) for x in re.findall(r"(\d+)", text)]   # convert!` },
-    { list: ['Raw strings <code>r"..."</code> always.', 'findall returns strings — convert numbers.', 'Capture with ( ); skip fields with <code>[^|]+</code>.', 'UNPAID contains PAID — match the whole field.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

@@ -235,27 +235,6 @@ print(total)` },
     print(line)` },
     ] },
   ],
-  cheat: [
-    { code: R`if x > 10:            # strictest test first
-    ...
-elif x > 5:
-    ...
-else:
-    ...
-y = "big" if x > 10 else "small"
-match code:
-    case 1 | 2: ...
-    case _: ...
-for i in range(start, stop, step):   # stop NOT included
-for k, v in d.items():
-total = 0  ->  loop: total += x  ->  print after loop
-while index < len(queue):
-    item = queue[index]
-    index += 1          # before any continue!
-    if bad: continue    # skip this one
-    if done: break      # stop the loop` },
-    { list: ['One if/elif chain runs at most one branch; separate ifs can run several.', 'Every while loop must move toward False.', '<code>break</code> = leave loop · <code>continue</code> = next item.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

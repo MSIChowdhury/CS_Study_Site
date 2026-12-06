@@ -124,18 +124,6 @@ print(f"{'Total':<18}${D}{total:>7.2f}")` },
       { tip: 'Count characters carefully. If the expected output has <code>Product</code> followed by spaces up to column 16, the format is <code>{"Product":&lt;16}</code>.' },
     ] },
   ],
-  cheat: [
-    { code: R`s = "PYTHON"     s[0]  s[-1]  s[1:4] "YTH"  s[:2]  s[3:]  s[::-1]  len(s)
-s.lower() s.upper() s.title() s.strip() s.replace("a","b")
-s.split(",")  s.split()   ", ".join(lst)   s.find("x") -> -1 if missing
-s.count("a")  s.startswith("PK")  s.isdigit()   "sub" in s
-"=" * 20    "a\nb" (newline)   "a\tb" (tab)
-n = int(input())          # input() is ALWAYS a str
-a, b = input().split()    # two values on one line
-nums = [float(x) for x in input().split()]
-print(f"{name:<16}{qty:>5}{price:>8.2f}")` },
-    { list: ['Slices stop <b>before</b> the end index.', 'Methods return new strings — save the result.', 'No prompt text in autograded <code>input()</code>.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

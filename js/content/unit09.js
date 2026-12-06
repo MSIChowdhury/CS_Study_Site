@@ -184,21 +184,6 @@ print(sum(prices))` },
       { trap: '<code>map</code> and <code>filter</code> return lazy objects. Wrap them in <code>list(...)</code> to see or reuse the values. A list comprehension usually does the same job more readably.' },
     ] },
   ],
-  cheat: [
-    { code: R`with open("f.txt", "w", encoding="utf-8") as f:   # "r" read  "w" overwrite  "a" append
-    f.write(f"{name}|{qty}\n")                      # add \n yourself
-with open("f.txt") as f:
-    for line in f:
-        a, b = line.strip().split("|")
-f.read()  f.readlines()
-import csv: csv.writer(f).writerow([...])   for row in csv.reader(f):
-import json: json.dump(data, f, indent=2)   data = json.load(f)
-except FileNotFoundError:
-from pathlib import Path: p = Path("dir") / "a.txt"; p.exists(); p.read_text()
-datetime.strptime("08-05-2023", "%m-%d-%Y")  d.strftime("%Y-%m-%d")  d + timedelta(days=7)
-list(map(int, texts))  list(filter(lambda x: x > 0, nums))  reduce(f, nums)` },
-    { list: ['"w" erases, "a" adds — re-running with "a" duplicates.', 'strip() then split().', 'Convert numbers read from files with int()/float().'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

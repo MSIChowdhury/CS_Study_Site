@@ -141,17 +141,6 @@ for site, values in strength.items():
         ['dict', 'look up a value by a name/ID', 'price of each pizza']] },
     ] },
   ],
-  cheat: [
-    { code: R`s = set()   s = set(lst)   s.add(x)  s.discard(x)  x in s  len(s)
-a & b  (both)   a | b  (either)   a - b  (a not b)   a ^ b  (exactly one)
-d = {"k": 1}   d["k"]   d.get("k", 0)   d["new"] = 2   d["k"] += 1
-del d["k"]   "k" in d   len(d)   d.copy()   d.update(other)
-for k, v in d.items():     for k in d:     for v in d.values():
-counts[x] = counts.get(x, 0) + 1          # counting pattern
-d["outer"]["inner"]                        # nested dict
-max(d, key=d.get)                          # key with largest value` },
-    { list: ['<code>{}</code> is an empty dict; empty set is <code>set()</code>.', 'Check <code>key in d</code> before <code>d[key]</code>.', 'Work on <code>.copy()</code> so setup data stays unchanged.', 'Sets remove duplicates and have no order.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

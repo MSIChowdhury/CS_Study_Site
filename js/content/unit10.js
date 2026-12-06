@@ -59,13 +59,6 @@ plt.show()` },
         ['Matplotlib', 'drawing charts']] },
     ] },
   ],
-  cheat: [
-    { code: R`import numpy as np; import pandas as pd; import matplotlib.pyplot as plt
-np.array(lst) * 2   arr[arr > 2]   arr.mean()   a @ b
-df = pd.DataFrame(dict_of_lists)   df["col"]   df[df["col"] > 3]
-df.groupby("A")["B"].mean()   df.sort_values(by="B")   df.isna().sum()
-plt.plot(x, y); plt.xlabel(...); plt.title(...); plt.show()` },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });

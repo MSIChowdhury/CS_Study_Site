@@ -431,13 +431,12 @@ textarea.answer { font-family: var(--mono); min-height: 70px; }
 @media (max-width: 640px) { .diff { grid-template-columns: 1fr; } }
 .diff pre { margin: 0; font-family: var(--mono); font-size: .8125rem; padding: 8px; background: var(--sheet); border: 1px solid var(--rule); white-space: pre-wrap; }
 
-/* ---------- cheat sheets & text pages ---------- */
+/* ---------- cheat sheet downloads & text pages ---------- */
 .page-head { display: flex; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding-bottom: 12px; border-bottom: 2px solid var(--ink); margin-bottom: 8px; }
 .page-head h1 { margin: 0; }
-.cheat { break-inside: avoid; margin-top: 20px; }
-.cheat h2 { margin-top: 0; }
-.cheat pre.code { font-size: .8125rem; }
-.cheat .prose { font-size: 1rem; }
+.dl-card { margin-top: 18px; }
+.dl-card h2 { margin: 4px 0 6px; }
+.dl-use { display: inline-block; font-size: .8125rem; font-weight: 600; padding: 1px 8px; border: 1.5px solid var(--ink); }
 /* ---------- analytical practice ---------- */
 .narrow.wide { max-width: 860px; }
 .an-card { margin-top: 16px; }

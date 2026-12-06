@@ -47,7 +47,7 @@
     for (const k of ['cp1', 'cp2', 'style1', 'style2', 'mock1', 'mock2']) {
       if ((progress.examBest[k] || 0) < 80) return { href: `#/exam/${k}`, label: CS.exams[k].title, sub: CS.exams[k].blurb, cta: 'Open' };
     }
-    return { href: '#/cheatsheets', label: 'You are ready for the final', sub: 'Skim the cheat sheets tonight, and retake a mock exam the morning of the final to warm up.', cta: 'Open cheat sheets' };
+    return { href: '#/cheatsheets', label: 'You are ready for the final', sub: 'Download the cheat sheets, and retake a mock exam the morning of the final to warm up.', cta: 'Open cheat sheets' };
   }
 
   // ---------- profiles (saved in this browser) ----------
@@ -196,32 +196,26 @@
     if (!u) return notFound();
     idx = idx == null ? Math.max(0, u.sections.findIndex((_, i) => !progress.sections[sectionKey(u, i)])) : Number(idx);
     if (idx === -1 || isNaN(idx)) idx = 0;
-    const isCheat = idx === u.sections.length;
+    if (idx >= u.sections.length) idx = u.sections.length - 1;   // old links to the removed per-unit cheat sheet
     const side = el('aside', { class: 'side' },
       el('p', { class: 'unit-name' }, `Unit ${u.id}: ${u.title}`),
       el('p', { class: 'lec' }, u.lectures),
       el('ol', {}, u.sections.map((s, i) => el('li', {}, el('a', { href: `#/unit/${u.id}/${i}`, class: i === idx ? 'on' : '', 'aria-current': i === idx ? 'page' : null },
         el('span', { class: 'tick' + (progress.sections[sectionKey(u, i)] ? ' on' : ''), 'aria-label': progress.sections[sectionKey(u, i)] ? 'read' : null }, progress.sections[sectionKey(u, i)] ? '✓' : ''), el('span', {}, s.title)))),
-        el('li', {}, el('a', { href: `#/unit/${u.id}/${u.sections.length}`, class: isCheat ? 'on' : '' }, el('span', { class: 'tick ref' }), el('span', {}, 'Cheat sheet'))),
         el('li', {}, el('a', { href: `#/quiz/${u.id}` }, el('span', { class: 'tick' + (best(u) >= 80 ? ' on' : '') }, best(u) >= 80 ? '✓' : ''), el('span', {}, `Unit quiz${best(u) != null ? `, best ${best(u)}%` : ''}`)))));
     const card = el('article', { class: 'card' });
     const prose = el('div', { class: 'prose' });
-    if (isCheat) {
-      card.append(titleBlock(u, 'Cheat sheet', 'Summary'));
-      prose.append(CS.renderBlocks(u.cheat));
-      prose.append(el('div', { class: 'pager' }, el('a', { class: 'btn', href: `#/unit/${u.id}/${idx - 1}` }, 'Previous lesson'), el('a', { class: 'btn primary', href: `#/quiz/${u.id}` }, 'Take the unit quiz')));
-    } else {
-      const s = u.sections[idx];
-      card.append(titleBlock(u, s.title, `${idx + 1} of ${u.sections.length}`));
-      if (idx === 0 && u.intro) prose.append(el('div', { class: 'callout exam', html: `<span class="lbl">Why this matters</span>${u.intro}` }));
-      prose.append(CS.renderBlocks(s.blocks));
-      const key = sectionKey(u, idx);
-      const nextHref = `#/unit/${u.id}/${idx + 1}`;
-      prose.append(el('div', { class: 'pager' },
-        idx > 0 ? el('a', { class: 'btn', href: `#/unit/${u.id}/${idx - 1}` }, 'Previous lesson') : el('a', { class: 'btn', href: '#/' }, 'Back to the plan'),
-        el('button', { class: 'btn primary', type: 'button', onclick: () => { progress.sections[key] = true; save(); location.hash = nextHref; } },
-          idx < u.sections.length - 1 ? 'Mark as read, next lesson' : 'Mark as read, open cheat sheet')));
-    }
+    const s = u.sections[idx];
+    card.append(titleBlock(u, s.title, `${idx + 1} of ${u.sections.length}`));
+    if (idx === 0 && u.intro) prose.append(el('div', { class: 'callout exam', html: `<span class="lbl">Why this matters</span>${u.intro}` }));
+    prose.append(CS.renderBlocks(s.blocks));
+    const key = sectionKey(u, idx);
+    const last = idx === u.sections.length - 1;
+    const nextHref = last ? `#/quiz/${u.id}` : `#/unit/${u.id}/${idx + 1}`;
+    prose.append(el('div', { class: 'pager' },
+      idx > 0 ? el('a', { class: 'btn', href: `#/unit/${u.id}/${idx - 1}` }, 'Previous lesson') : el('a', { class: 'btn', href: '#/' }, 'Back to the plan'),
+      el('button', { class: 'btn primary', type: 'button', onclick: () => { progress.sections[key] = true; save(); location.hash = nextHref; } },
+        last ? 'Mark as read, take the unit quiz' : 'Mark as read, next lesson')));
     card.append(prose);
     view.innerHTML = '';
     view.append(el('div', { class: 'lesson' }, side, el('div', { class: 'content' }, card)));
@@ -280,12 +274,22 @@
   // ---------- other pages ----------
   function cheatsheets() {
     view.innerHTML = '';
-    view.append(el('div', { class: 'page-head' }, el('h1', {}, 'Cheat sheets'), el('span', { class: 'spacer' }),
-      el('button', { class: 'btn no-print', type: 'button', onclick: () => window.print() }, 'Print or save as PDF')));
-    view.append(el('p', { class: 'muted' }, 'Every unit on one page. Skim it the night before and the morning of the exam.'));
-    for (const u of CS.units) {
-      view.append(el('div', { class: 'card cheat' }, el('h2', {}, `Unit ${u.id}: ${u.title}`), el('div', { class: 'prose' }, CS.renderBlocks(u.cheat))));
+    const fmt = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
+    const wrap = el('div', { class: 'narrow' }, el('div', { class: 'page-head' }, el('h1', {}, 'Cheat sheets')),
+      el('p', { class: 'muted' }, 'Two printable PDFs (US Letter). Print at "Actual size" (100%), double-sided, flipping on the long edge. When a sheet is updated, the same button gives you the new version; check the date below.'));
+    for (const d of CS.downloads || []) {
+      const href = `downloads/${d.file}?v=${d.updated}`;   // the date makes browsers fetch a new copy after an update
+      wrap.append(el('div', { class: 'card dl-card' },
+        el('span', { class: 'dl-use' }, d.use),
+        el('h2', {}, d.title),
+        el('p', {}, d.about),
+        el('p', { class: 'small muted' }, `Last updated ${fmt(d.updated)} · PDF, ${d.kb} KB`),
+        el('div', { class: 'row' },
+          el('a', { class: 'btn primary', href, download: d.file }, 'Download PDF'),
+          el('a', { class: 'btn', href, target: '_blank', rel: 'noopener' }, 'Open in a new tab'))));
     }
+    wrap.append(el('p', { class: 'small muted' }, 'The announcement says "a cheat sheet is allowed". If only one sheet is allowed in the final, take the 1-sheet version and use the 10-side one to study.'));
+    view.append(wrap);
   }
   function examTips() {
     view.innerHTML = '';

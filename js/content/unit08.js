@@ -113,22 +113,6 @@ if __name__ == "__main__":
       { tip: 'In Colab, run pip with an exclamation mark: <code>!pip install numpy</code>.' },
     ] },
   ],
-  cheat: [
-    { code: R`try:
-    risky()
-except ValueError:            # name the error
-    ...
-except (KeyError, IndexError) as err:
-    print(err)
-else:                         # only if no error
-    ...
-finally:                      # always
-    ...
-raise ValueError("message")
-import math   from math import sqrt   import random as rd
-if __name__ == "__main__": ...` },
-    { list: ['Syntax/Indentation → code shape. Name → undefined. Type → wrong type. Value → bad value.', 'Index → list position. Key → dict key. ZeroDivision → / 0. FileNotFound → missing file.'] },
-  ],
   // Quiz questions live in tools/examstyle.py (generated into examstyle.js) and are added in exams.js.
   quiz: [],
 });
