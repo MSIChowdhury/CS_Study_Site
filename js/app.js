@@ -9,7 +9,7 @@
   let activeQuiz = null;
 
   // ---------- progress ----------
-  const blank = () => ({ sections: {}, quizzes: {}, best: {}, exams: {}, examBest: {} });
+  const blank = () => ({ sections: {}, quizzes: {}, best: {}, exams: {}, examBest: {}, analytical: {} });
   let saveTimer = null;
   function save() {
     clearTimeout(saveTimer);
@@ -160,6 +160,19 @@
       view.append(el('section', { class: 'register' },
         el('div', { class: 'reg-head' }, el('h2', {}, d.title), el('span', {}, `About ${hours} hours with quizzes`)),
         el('ol', { class: 'reg' }, d.units.map(unitRow), d.exams.map(examRow))));
+    }
+    if (CS.analytical) {
+      const bank = CS.analytical.problems.filter((p) => !p.paper);
+      const n = bank.filter((p) => progress.analytical[p.id]).length;
+      const row = (href, title, sub, num, isDone) => el('li', {}, el('a', { class: 'reg-row', href },
+        el('span', { class: 'no' }, ''), el('span', { class: 'name' }, el('b', {}, title), el('span', {}, sub)),
+        el('span', { class: 'num both' }, num), el('span', { class: 'num' }, ''),
+        el('span', { class: `st ${isDone ? 'done' : 'todo'}` }, isDone ? 'Done' : 'Not done')));
+      view.append(el('section', { class: 'register' },
+        el('div', { class: 'reg-head' }, el('h2', {}, 'Analytical practice: 40% of the final'), el('span', {}, 'Open-ended, on paper: answer 2 of 3')),
+        el('ol', { class: 'reg' },
+          row('#/analytical', 'Analytical questions', `${bank.length} problems in 6 styles, with model answers`, `${n} of ${bank.length} done`, n === bank.length),
+          CS.analytical.papers.map((pa) => row(`#/analytical/paper/${pa.n}`, pa.title, pa.note, '40 min, answer 2 of 3', progress.analytical[`paper-${pa.n}`])))));
     }
     const opt = CS.units.filter((u) => u.optional);
     if (opt.length) {
@@ -319,6 +332,164 @@
             signOut();
           } }, 'Delete this profile')))));
   }
+  // ---------- analytical practice (open-ended questions, answers revealed on request) ----------
+  let anTimer = null;
+  let anFilter = { kind: '', lec: '' };
+  const stopTimer = () => { clearInterval(anTimer); anTimer = null; };
+  function answerBlocks(blocks) {
+    const frag = document.createDocumentFragment();
+    for (const b of blocks) {
+      if (b.out != null) {
+        frag.append(CS.codeBlock(b.code));
+        if (b.stdin) frag.append(el('p', { class: 'small muted', style: 'margin:4px 0' }, `Typed input: ${b.stdin.trim().replace(/\n/g, ' ⏎ ')}`));
+        frag.append(el('div', { class: 'out-label' }, 'Output'), el('pre', { class: 'out-static' }, b.out));
+      } else frag.append(CS.renderBlocks([b]));
+    }
+    return frag;
+  }
+  function doneButton(key) {
+    const btn = el('button', { class: 'btn', type: 'button' });
+    const draw = () => { btn.textContent = progress.analytical[key] ? 'Done ✓ (click to undo)' : 'Mark as done'; };
+    btn.onclick = () => { if (progress.analytical[key]) delete progress.analytical[key]; else progress.analytical[key] = true; save(); draw(); };
+    draw();
+    return btn;
+  }
+  function problemCard(pb, number, withReveal) {
+    const an = CS.analytical;
+    const card = el('article', { class: 'card an-card' });
+    card.append(el('div', { class: 'q-tag' }, number ? el('span', { class: 'n' }, `Question ${number}`) : null,
+      el('span', { class: 'tag' }, an.kinds[pb.kind]), el('span', { class: 'tag' }, pb.lec.map((l) => `L0${l}`).join(', ')),
+      el('span', { class: 'tag' }, `about ${pb.mins} min`), el('span', { class: 'tag' }, `${pb.points} pts`)));
+    card.append(el('h2', { class: 'an-title' }, pb.title));
+    const prose = el('div', { class: 'prose' });
+    pb.intro.forEach((t) => prose.append(el('p', { html: t })));
+    if (pb.code) prose.append(CS.codeBlock(pb.code, { lines: true }));
+    prose.append(el('ul', { class: 'an-parts' }, pb.parts.map((t) => el('li', { html: t }))));
+    card.append(prose);
+    const ans = el('div', { class: 'an-answer prose', hidden: true });
+    ans.append(el('h3', {}, 'Model answer'), answerBlocks(pb.answer),
+      el('h3', {}, 'Marking guide'),
+      CS.renderBlocks([{ table: [['What earns points', 'Points']].concat(pb.marks.map(([t, n]) => [t, String(n)]), [['<b>Total</b>', `<b>${pb.points}</b>`]]) }]));
+    if (pb.mistakes.length) ans.append(el('h3', {}, 'Common mistakes'), CS.renderBlocks([{ list: pb.mistakes }]));
+    card.append(ans);
+    card.reveal = () => { ans.hidden = false; };
+    if (withReveal) {
+      const btn = el('button', { class: 'btn primary', type: 'button' }, 'Reveal the model answer');
+      btn.onclick = () => {
+        ans.hidden = !ans.hidden;
+        btn.textContent = ans.hidden ? 'Reveal the model answer' : 'Hide the model answer';
+        if (!ans.hidden) ans.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+      card.append(el('div', { class: 'row an-actions' }, btn, doneButton(pb.id)));
+    }
+    return card;
+  }
+  function analyticalList() {
+    const an = CS.analytical;
+    const bank = an.problems.filter((p) => !p.paper);
+    view.innerHTML = '';
+    const wrap = el('div', { class: 'narrow wide' });
+    wrap.append(el('div', { class: 'page-head' }, el('h1', {}, 'Analytical questions')),
+      el('div', { class: 'prose' }, CS.renderBlocks([
+        { exam: 'The final has an <b>analytical section worth 40%</b>: 3 open-ended questions, and you answer exactly <b>2</b>. It is on paper, so there is no computer to run your code.' },
+        'These are educated guesses at that section, based on the course labs and lectures. <b>Work each one on paper first</b> (write the output, the trace table, the fixed code), then reveal the model answer to check yourself with the marking guide. Every program in the answers was run with real Python, so the outputs are exact.',
+      ])));
+    const papers = el('section', { class: 'register' },
+      el('div', { class: 'reg-head' }, el('h2', {}, 'Practice papers'), el('span', {}, 'Like the final: answer 2 of 3 in 40 minutes')),
+      el('ol', { class: 'reg' }, an.papers.map((pa) => el('li', {}, el('a', { class: 'reg-row', href: `#/analytical/paper/${pa.n}` },
+        el('span', { class: 'no' }, String(pa.n)), el('span', { class: 'name' }, el('b', {}, pa.title), el('span', {}, pa.note)),
+        el('span', { class: 'num both' }, '3 questions'), el('span', { class: 'num' }, ''),
+        el('span', { class: `st ${progress.analytical[`paper-${pa.n}`] ? 'done' : 'todo'}` }, progress.analytical[`paper-${pa.n}`] ? 'Done' : 'Not done'))))));
+    const list = el('ol', { class: 'reg' });
+    const count = el('span', {});
+    const drawList = () => {
+      const shown = bank.filter((p) => (!anFilter.kind || p.kind === anFilter.kind) && (!anFilter.lec || p.lec.includes(Number(anFilter.lec))));
+      count.textContent = `${shown.length} shown · ${bank.filter((p) => progress.analytical[p.id]).length} of ${bank.length} done`;
+      list.innerHTML = '';
+      shown.forEach((p) => list.append(el('li', {}, el('a', { class: 'reg-row', href: `#/analytical/p/${p.id}` },
+        el('span', { class: 'no' }, String(bank.indexOf(p) + 1)),
+        el('span', { class: 'name' }, el('b', {}, p.title), el('span', {}, an.kinds[p.kind])),
+        el('span', { class: 'num' }, p.lec.map((l) => `L0${l}`).join(', ')),
+        el('span', { class: 'num' }, `${p.mins} min`),
+        el('span', { class: `st ${progress.analytical[p.id] ? 'done' : 'todo'}` }, progress.analytical[p.id] ? 'Done' : 'Not done')))));
+      if (!shown.length) list.append(el('li', { class: 'small muted', style: 'padding:14px' }, 'No problems match these filters.'));
+    };
+    const kindChips = el('div', { class: 'profiles', style: 'margin:0' });
+    const drawChips = () => {
+      kindChips.innerHTML = '';
+      [['', 'All types']].concat(Object.entries(an.kinds)).forEach(([k, label]) => kindChips.append(
+        el('button', { class: 'chip' + (anFilter.kind === k ? ' on' : ''), type: 'button', 'aria-pressed': anFilter.kind === k ? 'true' : 'false',
+          onclick: () => { anFilter.kind = k; drawChips(); drawList(); } }, label)));
+    };
+    const lecSel = el('select', { 'aria-label': 'Filter by lecture', onchange: () => { anFilter.lec = lecSel.value; drawList(); } },
+      el('option', { value: '' }, 'All lectures'), Object.entries(an.lectures).map(([k, v]) => el('option', { value: k }, v)));
+    lecSel.value = anFilter.lec;
+    drawChips(); drawList();
+    wrap.append(papers, el('section', { class: 'register' },
+      el('div', { class: 'reg-head' }, el('h2', {}, 'All problems'), count),
+      el('div', { class: 'an-filters' }, kindChips, lecSel), list));
+    view.append(wrap);
+  }
+  function analyticalProblem(id) {
+    const an = CS.analytical;
+    const bank = an.problems.filter((p) => !p.paper);
+    const i = bank.findIndex((p) => p.id === id);
+    if (i < 0) return notFound();
+    view.innerHTML = '';
+    const wrap = el('div', { class: 'narrow wide' });
+    wrap.append(el('div', { class: 'crumb no-print' }, el('a', { href: '#/analytical' }, 'Analytical questions'), ` · Problem ${i + 1} of ${bank.length}`),
+      el('p', { class: 'small muted no-print' }, 'Answer on paper first, then reveal the model answer at the bottom.'),
+      problemCard(bank[i], null, true),
+      el('div', { class: 'pager no-print' },
+        i > 0 ? el('a', { class: 'btn', href: `#/analytical/p/${bank[i - 1].id}` }, 'Previous problem') : el('a', { class: 'btn', href: '#/analytical' }, 'All problems'),
+        el('button', { class: 'btn', type: 'button', onclick: () => window.print() }, 'Print (without answers)'),
+        i < bank.length - 1 ? el('a', { class: 'btn primary', href: `#/analytical/p/${bank[i + 1].id}` }, 'Next problem') : el('a', { class: 'btn primary', href: '#/analytical' }, 'All problems')));
+    view.append(wrap);
+    window.scrollTo({ top: 0 });
+  }
+  function analyticalPaper(n) {
+    const an = CS.analytical;
+    const pa = an.papers.find((x) => String(x.n) === String(n));
+    if (!pa) return notFound();
+    view.innerHTML = '';
+    const timerEl = el('span', { class: 'timer', hidden: true });
+    const startBtn = el('button', { class: 'btn', type: 'button' }, 'Start the 40-minute timer');
+    startBtn.onclick = () => {
+      stopTimer();
+      const deadline = Date.now() + 40 * 60000;
+      const tick = () => {
+        const left = Math.max(0, deadline - Date.now());
+        timerEl.textContent = `⏱ ${Math.floor(left / 60000)}:${String(Math.floor((left % 60000) / 1000)).padStart(2, '0')}`;
+        timerEl.classList.toggle('low', left < 5 * 60000);
+        if (left <= 0) { stopTimer(); CS.toast('Time is up. Finish your sentence, then reveal the answers.'); }
+      };
+      timerEl.hidden = false; startBtn.textContent = 'Restart the timer'; tick(); anTimer = setInterval(tick, 1000);
+    };
+    const cards = pa.ids.map((id, k) => problemCard(an.problems.find((p) => p.id === id), k + 1, false));
+    const reveal = el('button', { class: 'btn primary', type: 'button' }, 'Reveal all model answers');
+    reveal.onclick = () => {
+      stopTimer();
+      cards.forEach((c) => c.reveal());
+      progress.analytical[`paper-${pa.n}`] = true; save();
+      reveal.remove();
+      cards[0].scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+    view.append(el('div', { class: 'narrow wide' },
+      el('div', { class: 'crumb no-print' }, el('a', { href: '#/analytical' }, 'Analytical questions'), ' · Practice paper'),
+      el('div', { class: 'page-head' }, el('h1', {}, pa.title), el('span', { class: 'spacer' }), timerEl),
+      el('div', { class: 'prose' }, CS.renderBlocks([{ exam: `Answer <b>any 2</b> of the 3 questions on paper, in 40 minutes, like the analytical section of the final. Each question is worth 20 points. Topics: ${pa.note}` }])),
+      el('div', { class: 'row no-print', style: 'margin:12px 0 20px' }, startBtn, el('button', { class: 'btn', type: 'button', onclick: () => window.print() }, 'Print the paper')),
+      cards,
+      el('div', { class: 'pager no-print' }, el('a', { class: 'btn', href: '#/analytical' }, 'Back to the list'), reveal)));
+    window.scrollTo({ top: 0 });
+  }
+  function analyticalView(sub, id) {
+    if (!CS.analytical) return notFound();
+    if (sub === 'p') return analyticalProblem(id);
+    if (sub === 'paper') return analyticalPaper(id);
+    return analyticalList();
+  }
+
   function notFound() { view.innerHTML = '<div class="card"><h1>There is no page here</h1><p><a href="#/">Go back to the plan</a></p></div>'; }
 
   // Developer self-test: runs every example and checks every auto-graded answer.
@@ -345,6 +516,10 @@
       const r = await CS.run(q.code, q.stdin || '');
       report(CS.normOut(r.stdout) === CS.normOut(q.prints) && !!r.stderr === !!q.fails && !r.timeout, `Unit ${u.id} question (${q.tag})`, `expected:\n${q.prints}\ngot:\n${r.stdout}${r.stderr}`);
     }
+    for (const v of (CS.analytical ? CS.analytical.verify : [])) {
+      const r = await CS.run(v.code, v.stdin || '');
+      report(CS.normOut(r.stdout) === CS.normOut(v.out) && !!r.stderr === !!v.fails && !r.timeout, 'Analytical program', `expected:\n${v.out}\ngot:\n${r.stdout}${r.stderr}\n---\n${v.code.slice(0, 300)}`);
+    }
     status.textContent = `${count} checks, ${fails} failed.`;
     status.id = 'selftest-done';
   }
@@ -352,6 +527,7 @@
   // ---------- router ----------
   async function route() {
     if (activeQuiz) { activeQuiz.stop(); activeQuiz = null; }
+    stopTimer();
     const parts = location.hash.replace(/^#\/?/, '').split('/');
     if (!user && !boot()) { loginView(); return; }
     if (['unit', 'selftest'].includes(parts[0])) CS.warmPython();   // only lessons run code now
@@ -366,6 +542,7 @@
       case 'exam': examView(parts[1]); break;
       case 'cheatsheets': cheatsheets(); break;
       case 'exam-tips': examTips(); break;
+      case 'analytical': analyticalView(parts[1], parts[2]); break;
       case 'settings': settings(); break;
       case 'selftest': selftest(); break;
       default: notFound();

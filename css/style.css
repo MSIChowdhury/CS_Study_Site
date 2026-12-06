@@ -438,8 +438,27 @@ textarea.answer { font-family: var(--mono); min-height: 70px; }
 .cheat h2 { margin-top: 0; }
 .cheat pre.code { font-size: .8125rem; }
 .cheat .prose { font-size: 1rem; }
+/* ---------- analytical practice ---------- */
+.narrow.wide { max-width: 860px; }
+.an-card { margin-top: 16px; }
+.an-card + .an-card { margin-top: 24px; }
+.an-title { margin: 8px 0 4px; }
+.an-parts { list-style: none; padding-left: 0; }
+.an-parts li { margin: 8px 0; }
+.an-actions { margin-top: 16px; }
+.an-answer { border-top: 2px solid var(--ink); margin-top: 18px; padding-top: 6px; }
+.an-answer h3 { margin-top: 22px; }
+.out-label { font-size: .8125rem; color: var(--muted); margin: -6px 0 0; }
+pre.out-static {
+  margin: 2px 0 14px; padding: 10px 16px; border: 1.5px solid var(--ink); border-top-width: 3px;
+  font-family: var(--mono); font-size: .875rem; background: var(--sheet); white-space: pre-wrap; overflow-x: auto;
+}
+.an-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--rule); }
+.an-filters select { font: inherit; font-size: .9375rem; padding: 4px 8px; background: var(--sheet); color: var(--ink); border: 1px solid var(--rule); }
+.chip.on { background: var(--ink); color: var(--sheet); border-color: var(--ink); }
 @media print {
   .topbar, .no-print, .btn { display: none !important; }
+  .an-answer[hidden] { display: none !important; }
   body { background: #fff; color: #000; }
   .card { border-color: #999; }
 }
