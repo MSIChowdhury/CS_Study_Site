@@ -1,0 +1,8 @@
+# Tool configuration only: the project has no Python package to install.
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint.per-file-ignores]
+# Run by tools/analytical.py with exec(), which defines problem(), h(), prog() and the other helpers.
+"tools/analytical_problems.py" = ["F821"]
