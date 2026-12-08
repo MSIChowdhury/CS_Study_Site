@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.pdf binary
+# Generated from tools/ and checked in CI; collapse them in diffs.
+site/js/content/examstyle.js linguist-generated=true -diff
+site/js/content/analytical.js linguist-generated=true -diff
+site/js/content/downloads.js linguist-generated=true

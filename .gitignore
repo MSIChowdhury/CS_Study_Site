@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+
+# Cheat sheet build output (the published copies live in site/downloads/)
+cheatsheets/*.html
+cheatsheets/*.pdf
+
+# Local data from the old server-login version: never commit
+data/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
