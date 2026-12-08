@@ -1,0 +1,2 @@
+# Lint/format. The site, the generators and the tests need only the Python standard library and Node 18+.
+ruff==0.8.4

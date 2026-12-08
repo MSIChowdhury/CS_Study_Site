@@ -3,6 +3,7 @@
 Every example that shows a result is run with real Python while building; the build
 stops if any shown result is wrong or any code line is too wide for its column.
 """
+
 import contextlib
 import html
 import io
@@ -10,10 +11,10 @@ import os
 import sys
 import tempfile
 
-LINE = 64            # monospace characters that fit across one column
-SIDES = {}           # side number -> {"title", "blocks"}
-SECTIONS = []        # (number, key, title, lecture)
-INDEX = []           # (term, key)
+LINE = 64  # monospace characters that fit across one column
+SIDES = {}  # side number -> {"title", "blocks"}
+SECTIONS = []  # (number, key, title, lecture)
+INDEX = []  # (term, key)
 FAILS = []
 LONG = []
 CHECKED = 0
@@ -40,7 +41,7 @@ def add(s):
         # keep the heading with the next block, but never nest one "keep" box in another
         # and never keep a block taller than a column: both make Firefox's print layout loop
         if s.startswith('<div class="keep">'):
-            s = '<div class="keep">' + _heading + s[len('<div class="keep">'):]
+            s = '<div class="keep">' + _heading + s[len('<div class="keep">') :]
         elif len(s) < 2500:
             s = f'<div class="keep">{_heading}{s}</div>'
         else:
@@ -65,7 +66,7 @@ def sec(key, title, lec="", what=None, how=None, index=()):
     if how:
         intro += f'<p class="how"><b>How to use it:</b> {how}</p>'
     if intro:
-        add(intro)          # heading + What + How stay together
+        add(intro)  # heading + What + How stay together
 
 
 def p(text):
@@ -232,6 +233,7 @@ def run(src, out=None, stdin="", error=None):
     global CHECKED
     src = src.strip("\n")
     import textwrap
+
     src = textwrap.dedent(src)
     width_check(src)
     ns = {"__name__": "__main__"}
@@ -253,7 +255,7 @@ def run(src, out=None, stdin="", error=None):
             fail(src.splitlines()[0], f"output\n{got}\n--- expected ---\n{out}")
     if error and got_err != error:
         fail(src.splitlines()[0], f"expected {error}, got {got_err}")
-    block = '<pre class="code">' + "\n".join(hl(l) for l in src.splitlines()) + "</pre>"
+    block = '<pre class="code">' + "\n".join(hl(line) for line in src.splitlines()) + "</pre>"
     if out is not None or error:
         shown = esc(out.strip("\n")) if out else ""
         if error:
@@ -267,9 +269,10 @@ def run(src, out=None, stdin="", error=None):
 def code(src):
     """Code that is shown but not run (a sketch, NumPy, the clock)."""
     import textwrap
+
     src = textwrap.dedent(src.strip("\n"))
     width_check(src)
-    add('<pre class="code">' + "\n".join(hl(l) for l in src.splitlines()) + "</pre>")
+    add('<pre class="code">' + "\n".join(hl(line) for line in src.splitlines()) + "</pre>")
 
 
 # ---------------------------------------------------------------- page
@@ -329,8 +332,10 @@ window.__fit = () => [...document.querySelectorAll('.cols')].map((c, i) => {
 });
 """
 
-KEY = ('<span><b>→ x</b> what Python gives · <b style="color:#b00000">→ Error</b> Python stops · '
-       '<span style="color:#666"># why</span> · <b>⚠</b> trap · <b>✔</b> remember · <b>L05</b> = lecture</span>')
+KEY = (
+    '<span><b>→ x</b> what Python gives · <b style="color:#b00000">→ Error</b> Python stops · '
+    '<span style="color:#666"># why</span> · <b>⚠</b> trap · <b>✔</b> remember · <b>L05</b> = lecture</span>'
+)
 
 
 # A builder can restyle the sheet (e.g. 3 columns for the one-sheet version) without changing the 10-side one.
@@ -348,9 +353,12 @@ def build_html():
             f'<section class="page"><div class="top"><b>SHEET {sheet} · SIDE {n} — {esc(s["title"])}</b>'
             f'<span>CS 1342 Python · side {n} of {total}</span></div>'
             f'<div class="cols">{"".join(s["blocks"])}</div>'
-            f'<div class="foot">{KEY}<span>side {n}</span></div></section>')
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8">'
-            f'<title>{DOC_TITLE}</title><style>{CSS}{EXTRA_CSS}</style></head><body>{"".join(parts)}<script>{FIT_JS}</script></body></html>')
+            f'<div class="foot">{KEY}<span>side {n}</span></div></section>'
+        )
+    return (
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        f'<title>{DOC_TITLE}</title><style>{CSS}{EXTRA_CSS}</style></head><body>{"".join(parts)}<script>{FIT_JS}</script></body></html>'
+    )
 
 
 def finish(out_path):
@@ -367,5 +375,7 @@ def finish(out_path):
         sys.exit(1)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(build_html())
-    print(f"All {CHECKED} shown results checked with Python {sys.version.split()[0]}. "
-          f"{len(SECTIONS)} sections, {len(INDEX)} index entries. Wrote {out_path}")
+    print(
+        f"All {CHECKED} shown results checked with Python {sys.version.split()[0]}. "
+        f"{len(SECTIONS)} sections, {len(INDEX)} index entries. Wrote {out_path}"
+    )

@@ -5,6 +5,7 @@
 How full: every side is laid out once more on a very tall page with balanced columns; the height
 its two columns need, divided by the height a real page offers, is the fill (over 1.0 = cut off).
 """
+
 import sys
 
 import weasyprint
@@ -37,7 +38,7 @@ def main(src, out):
     probe = html.render(stylesheets=[weasyprint.CSS(string=FIX)])
     box = probe.pages[0]._page_box
     top, foot = find(box, "top"), find(box, "foot")
-    inner = (11 - 0.28 - 0.22) * 96                     # page height minus the page padding, in CSS px
+    inner = (11 - 0.28 - 0.22) * 96  # page height minus the page padding, in CSS px
     room = inner - top.margin_height() - foot.margin_height() - 2
     fixed = FIX + f".cols {{ height: {room:.1f}px !important; flex: none !important; }}"
     doc = html.render(stylesheets=[weasyprint.CSS(string=fixed)])

@@ -9,6 +9,7 @@ with no internet: it serves the pages and runs code with your own Python.
 Profiles and progress are saved in your browser, not in this folder.
 Uses only the Python standard library.
 """
+
 import json
 import os
 import socket
@@ -22,9 +23,9 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 HERE = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.join(HERE, "site")
 
-RUN_TIMEOUT = 5          # seconds a student's program may run
-MAX_OUTPUT = 20000       # characters of output sent back
-MAX_BODY = 200_000       # bytes accepted in one request
+RUN_TIMEOUT = 5  # seconds a student's program may run
+MAX_OUTPUT = 20000  # characters of output sent back
+MAX_BODY = 200_000  # bytes accepted in one request
 
 PORT = 0
 
@@ -39,8 +40,14 @@ def run_python(code, stdin):
         try:
             proc = subprocess.run(
                 [sys.executable, "-I", script],
-                input=stdin, capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=RUN_TIMEOUT, cwd=work, env=env,
+                input=stdin,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=RUN_TIMEOUT,
+                cwd=work,
+                env=env,
             )
         except subprocess.TimeoutExpired as exc:
             out = exc.stdout or ""

@@ -21,6 +21,7 @@ Building blocks for a problem's answer (a list, shown in order):
                            `names` (as repr) after that line runs; the rows must match exactly
   code(src)                code that is shown but not run (a sketch or a single line)
 """
+
 import html
 import json
 import os
@@ -41,14 +42,20 @@ KINDS = {
     "whatif": "What if…",
 }
 LECTURES = {
-    1: "L01 Basics", 2: "L02 Strings & regex", 3: "L03 Lists & tuples", 4: "L04 Dicts & sets",
-    5: "L05 Control flow", 6: "L06 Functions", 7: "L07 Exceptions & modules", 8: "L08 Files",
+    1: "L01 Basics",
+    2: "L02 Strings & regex",
+    3: "L03 Lists & tuples",
+    4: "L04 Dicts & sets",
+    5: "L05 Control flow",
+    6: "L06 Functions",
+    7: "L07 Exceptions & modules",
+    8: "L08 Files",
     9: "L09 Libraries",
 }
 
 PROBLEMS = []
 PAPERS = []
-VERIFY = []          # every program the build checked; the site's self-test re-runs them
+VERIFY = []  # every program the build checked; the site's self-test re-runs them
 PROBLEMS_FOUND = []  # build errors
 
 
@@ -81,7 +88,7 @@ def code(src):
     return {"code": d(src)}
 
 
-HARNESS = r'''
+HARNESS = r"""
 import io, json, sys
 spec = json.loads(sys.stdin.read())
 sys.stdin = io.StringIO(spec["stdin"])
@@ -102,15 +109,20 @@ for expr in spec["checks"]:
     except Exception as e:
         checks.append("error: " + repr(e))
 print(json.dumps({"out": out.getvalue(), "err": err, "checks": checks, "trace": ns["__T"]}))
-'''
+"""
 
 
 def execute(src, stdin="", checks=(), timeout=3):
     with tempfile.TemporaryDirectory() as work:
         try:
-            r = subprocess.run([sys.executable, "-I", "-c", HARNESS],
-                               input=json.dumps({"code": src, "stdin": stdin, "checks": list(checks)}),
-                               capture_output=True, text=True, cwd=work, timeout=timeout)
+            r = subprocess.run(
+                [sys.executable, "-I", "-c", HARNESS],
+                input=json.dumps({"code": src, "stdin": stdin, "checks": list(checks)}),
+                capture_output=True,
+                text=True,
+                cwd=work,
+                timeout=timeout,
+            )
         except subprocess.TimeoutExpired:
             return None
     return json.loads(r.stdout)
@@ -137,7 +149,10 @@ def _check(src, label, out=None, raises=None, stdin="", checks=(), hangs=False):
 
 def prog(src, out=None, raises=None, stdin="", checks=(), hangs=False, label="program"):
     src = d(src)
-    blocks = {"code": src, "check": dict(out=out, raises=raises, stdin=stdin, checks=list(checks), hangs=hangs, label=label)}
+    blocks = {
+        "code": src,
+        "check": dict(out=out, raises=raises, stdin=stdin, checks=list(checks), hangs=hangs, label=label),
+    }
     shown = []
     if out:
         shown.append(out)
@@ -170,15 +185,32 @@ def instrument(src, names):
 
 
 def strip_marks(src):
-    return "\n".join(l.rstrip()[: -len("# TRACE")].rstrip() if l.rstrip().endswith("# TRACE") else l for l in src.split("\n"))
+    return "\n".join(
+        line.rstrip()[: -len("# TRACE")].rstrip() if line.rstrip().endswith("# TRACE") else line
+        for line in src.split("\n")
+    )
 
 
 # ---------------------------------------------------------------- problems
 def problem(id, kind, lec, mins, title, intro, parts, answer, marks, mistakes, code=None, code_check=None, paper=None):
     """code_check: dict(out=..., raises=..., stdin=..., hangs=...) for the question's own program."""
-    PROBLEMS.append(dict(id=id, kind=kind, lec=lec, mins=mins, title=title, intro=intro, parts=parts,
-                         answer=answer, marks=marks, mistakes=mistakes, code=d(code) if code else None,
-                         code_check=code_check, paper=paper))
+    PROBLEMS.append(
+        dict(
+            id=id,
+            kind=kind,
+            lec=lec,
+            mins=mins,
+            title=title,
+            intro=intro,
+            parts=parts,
+            answer=answer,
+            marks=marks,
+            mistakes=mistakes,
+            code=d(code) if code else None,
+            code_check=code_check,
+            paper=paper,
+        )
+    )
 
 
 def paper(n, title, ids, note):
@@ -201,10 +233,12 @@ def finish_blocks(prob):
             src = b["trace_src"]
             res = _check(instrument(src, b["names"]), f"{prob['id']} {b['label']}", out=b["out"], stdin=b["stdin"])
             if res is not None:
-                VERIFY[-1]["code"] = strip_marks(src)   # the site re-runs it without the recording lines
+                VERIFY[-1]["code"] = strip_marks(src)  # the site re-runs it without the recording lines
             # rows are written as repr() strings, e.g. "3", "'ab'", "[1, 2]"
             if res is not None and [list(r) for r in b["rows"]] != res["trace"]:
-                PROBLEMS_FOUND.append(f"{prob['id']} {b['label']}: trace rows\n  got      {res['trace']}\n  expected {b['rows']}")
+                PROBLEMS_FOUND.append(
+                    f"{prob['id']} {b['label']}: trace rows\n  got      {res['trace']}\n  expected {b['rows']}"
+                )
             head = ["Step"] + [f"<code>{html.escape(n)}</code>" for n in b["names"]]
             rows = [[str(i + 1)] + [f"<code>{html.escape(v)}</code>" for v in r] for i, r in enumerate(b["rows"])]
             out.append({"table": [head] + rows})
@@ -245,16 +279,25 @@ def main():
         print("\n\n".join(PROBLEMS_FOUND))
         sys.exit(1)
 
-    data = {"kinds": KINDS, "lectures": {str(k): v for k, v in LECTURES.items()},
-            "problems": PROBLEMS, "papers": PAPERS, "verify": VERIFY}
+    data = {
+        "kinds": KINDS,
+        "lectures": {str(k): v for k, v in LECTURES.items()},
+        "problems": PROBLEMS,
+        "papers": PAPERS,
+        "verify": VERIFY,
+    }
     with open(OUT_FILE, "w", encoding="utf-8") as f:
-        f.write("/* Analytical practice problems. Generated by tools/analytical.py, which also runs every program\n"
-                "   in the model answers with real Python. Edit tools/analytical_problems.py and run it again. */\n")
+        f.write(
+            "/* Analytical practice problems. Generated by tools/analytical.py, which also runs every program\n"
+            "   in the model answers with real Python. Edit tools/analytical_problems.py and run it again. */\n"
+        )
         f.write("CS.analytical = " + json.dumps(data, indent=1, ensure_ascii=False) + ";\n")
     bank = [x for x in PROBLEMS if not x["paper"]]
     kinds = {k: sum(1 for x in PROBLEMS if x["kind"] == k) for k in KINDS}
-    print(f"{len(PROBLEMS)} problems ({len(bank)} in the bank, {len(PROBLEMS) - len(bank)} in {len(PAPERS)} papers), "
-          f"{len(VERIFY)} programs checked. By type: {kinds}")
+    print(
+        f"{len(PROBLEMS)} problems ({len(bank)} in the bank, {len(PROBLEMS) - len(bank)} in {len(PAPERS)} papers), "
+        f"{len(VERIFY)} programs checked. By type: {kinds}"
+    )
 
 
 main()
