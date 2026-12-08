@@ -69,6 +69,7 @@ def write_or_check(path, text):
         f.write(text)
     return True
 
+
 PROBLEMS = []
 PAPERS = []
 VERIFY = []  # every program the build checked; the site's self-test re-runs them

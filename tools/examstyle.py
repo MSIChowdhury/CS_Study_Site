@@ -67,6 +67,7 @@ def write_or_check(path, text):
         f.write(text)
     return True
 
+
 Q = []
 
 
